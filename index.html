@@ -13,7 +13,7 @@
         }
 
         body {
-            font-family: 'Arial', sans-serif;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             height: 100vh;
             display: flex;
             justify-content: center;
@@ -55,6 +55,11 @@
             50% { transform: scale(1.1); }
         }
 
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
         .page {
             display: none;
             z-index: 10;
@@ -77,6 +82,7 @@
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
             backdrop-filter: blur(10px);
             max-width: 600px;
+            animation: bounce 2s infinite;
         }
 
         h1 {
@@ -85,6 +91,7 @@
             line-height: 1.5;
             text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
             animation: pulse 2s infinite;
+            font-weight: 700;
         }
 
         button {
@@ -98,6 +105,7 @@
             transition: all 0.3s ease;
             text-transform: uppercase;
             letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
         }
 
         button:hover {
@@ -114,9 +122,17 @@
             color: white;
         }
 
+        .yes:hover {
+            background: linear-gradient(135deg, #45a049, #3d8b40);
+        }
+
         .no {
             background: linear-gradient(135deg, #f44336, #da190b);
             color: white;
+        }
+
+        .no:hover {
+            background: linear-gradient(135deg, #da190b, #c20a05);
         }
 
         .btn-group {
@@ -156,27 +172,23 @@
             position: absolute;
             pointer-events: none;
             animation: sparkle 0.6s ease-out forwards;
+            z-index: 999;
         }
 
-        /* Music toggle button */
-        .music-toggle {
+        /* Confetti effect */
+        .confetti {
             position: fixed;
-            bottom: 20px;
-            right: 20px;
-            padding: 10px 15px;
-            background: rgba(255, 255, 255, 0.2);
-            border: 2px solid white;
-            border-radius: 50px;
-            color: white;
-            cursor: pointer;
-            font-size: 14px;
-            z-index: 100;
-            transition: all 0.3s ease;
+            width: 10px;
+            height: 10px;
+            pointer-events: none;
+            z-index: 9999;
         }
 
-        .music-toggle:hover {
-            background: rgba(255, 255, 255, 0.4);
-            transform: scale(1.1);
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) rotateZ(360deg);
+                opacity: 0;
+            }
         }
 
         /* Responsive design */
@@ -197,13 +209,12 @@
             .btn-group {
                 flex-direction: column;
             }
+        }
 
-            .music-toggle {
-                bottom: 10px;
-                right: 10px;
-                padding: 8px 12px;
-                font-size: 12px;
-            }
+        .celebration-text {
+            font-size: 3rem;
+            animation: bounce 0.5s infinite;
+            margin: 20px 0;
         }
     </style>
 </head>
@@ -236,17 +247,8 @@
         </div>
     </div>
 
-    <!-- Music toggle button -->
-    <button class="music-toggle" onclick="toggleMusic()" id="musicBtn">🔊 Music On</button>
-
-    <!-- Background music -->
-    <audio id="bgMusic" loop volume="0.3">
-        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
-    </audio>
-
     <script>
         let step = 0;
-        let isPlaying = false;
 
         // Create falling hearts
         function createHeart() {
@@ -277,7 +279,7 @@
             const buttons = document.getElementById("buttons");
 
             if (step === 0) {
-                msg.innerHTML = "🥺 Please Anu, please forgive me ❤️";
+                msg.innerHTML = "🥺 Please Sweetu, please forgive me ❤️";
                 step++;
             }
             else if (step === 1) {
@@ -302,7 +304,7 @@
         // Handle "Yes" button clicks
         function yesClicked() {
             document.getElementById("message").innerHTML =
-                "❤️ Yay! Thank you Sweetu ❤️<br><br>I love you so much 🥰<br><br>💕 You mean the world to me 💕";
+                "❤️ Yay! Thank you Sweetu ❤️<br><br>I love you so much 🥰<br><br>💕 You mean the world to me 💕<br><br>I'm sorry and I promise to be better ✨";
             document.getElementById("buttons").style.display = "none";
             
             // Trigger celebration
@@ -310,26 +312,10 @@
             createSparkles(event);
         }
 
-        // Toggle music
-        function toggleMusic() {
-            const audio = document.getElementById('bgMusic');
-            const btn = document.getElementById('musicBtn');
-            
-            if (isPlaying) {
-                audio.pause();
-                btn.textContent = '🔇 Music Off';
-                isPlaying = false;
-            } else {
-                audio.play().catch(err => console.log('Audio play failed:', err));
-                btn.textContent = '🔊 Music On';
-                isPlaying = true;
-            }
-        }
-
         // Create sparkle effect
         function createSparkles(e) {
             if (e && e.clientX) {
-                for (let i = 0; i < 10; i++) {
+                for (let i = 0; i < 15; i++) {
                     const sparkle = document.createElement('div');
                     sparkle.className = 'sparkle';
                     sparkle.innerHTML = '✨';
@@ -344,20 +330,36 @@
             }
         }
 
-        // Celebrate with multiple hearts
+        // Celebration with confetti
         function celebrate() {
+            const colors = ['❤️', '💕', '💖', '💗', '✨', '🌹', '🎉'];
+            
             for (let i = 0; i < 30; i++) {
-                setTimeout(() => createHeart(), i * 50);
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.innerHTML = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.top = '-10px';
+                confetti.style.fontSize = Math.random() * 2 + 1 + 'rem';
+                confetti.style.opacity = '1';
+                confetti.style.animation = `confetti-fall ${Math.random() * 3 + 2}s linear forwards`;
+                document.body.appendChild(confetti);
+
+                setTimeout(() => confetti.remove(), 5000);
+            }
+
+            // Add more hearts
+            for (let i = 0; i < 10; i++) {
+                setTimeout(() => createHeart(), i * 100);
             }
         }
 
-        // Add click anywhere to create sparkles
+        // Add event listeners for sparkles on any click
         document.addEventListener('click', (e) => {
-            if (Math.random() > 0.7 && e.target.id !== 'musicBtn') {
+            if (e.target.tagName === 'BUTTON') {
                 createSparkles(e);
             }
         });
     </script>
-
 </body>
 </html>
